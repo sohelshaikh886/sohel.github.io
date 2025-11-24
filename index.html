@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSec Portfolio | Ubuntu Dark</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@300;400;700&family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --ubuntu-purple: #77216F;
+            --ubuntu-orange: #E95420;
+            --ubuntu-aubergine: #2C001E;
+            --ubuntu-light: #AEA79F;
+            --ubuntu-dark: #1A1A1A;
+            --ubuntu-terminal: #300A24;
+            --ubuntu-green: #38B44A;
+            --ubuntu-blue: #19B6EE;
+            --ubuntu-text: #FFFFFF;
+            --text-glow: 0 0 10px var(--ubuntu-purple);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Ubuntu Mono', monospace;
+            background: var(--ubuntu-dark);
+            color: var(--ubuntu-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Ubuntu Navigation */
+        .ubuntu-nav {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--ubuntu-aubergine);
+            border-radius: 25px;
+            padding: 20px 12px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(119, 33, 111, 0.4);
+            border: 1px solid var(--ubuntu-purple);
+        }
+
+        .nav-item {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--ubuntu-purple);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--ubuntu-orange);
+            transform: scale(1.1);
+        }
+
+        .nav-item.active {
+            background: var(--ubuntu-orange);
+            box-shadow: 0 0 20px rgba(233, 84, 32, 0.6);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .nav-tooltip {
+            position: absolute;
+            right: 60px;
+            background: var(--ubuntu-aubergine);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border: 1px solid var(--ubuntu-purple);
+        }
+
+        .nav-item:hover .nav-tooltip {
+            opacity: 1;
+        }
+
+        /* Terminal Sections */
+        .terminal-section {
+            background: var(--ubuntu-terminal);
+            border: 2px solid var(--ubuntu-purple);
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 0 30px rgba(119, 33, 111, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--ubuntu-purple), transparent);
+            animation: scanline 3s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .terminal-header {
+            color: var(--ubuntu-orange);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            border-bottom: 1px solid var(--ubuntu-purple);
+            padding-bottom: 0.5rem;
+        }
+
+        .terminal-prompt {
+            color: var(--ubuntu-blue);
+            font-weight: bold;
+        }
+
+        .terminal-command {
+            color: var(--ubuntu-green);
+        }
+
+        /* ASCII Art Display */
+        .ascii-art {
+            background: var(--ubuntu-terminal);
+            color: var(--ubuntu-green);
+            padding: 2rem;
+            border-radius: 10px;
+            font-family: 'Ubuntu Mono', monospace;
+            font-size: 0.55rem;
+            line-height: 1.1;
+            border: 2px solid var(--ubuntu-purple);
+            box-shadow: 0 0 25px rgba(119, 33, 111, 0.4);
+            white-space: pre;
+            overflow-x: auto; /* Ensures wide ASCII text is scrollable horizontally */
+        }
+
+        /* Side by Side Terminal Layout */
+        .terminal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 968px) {
+            .terminal-grid {
+                grid-template-columns: 1fr; /* Stack the two terminal windows on smaller screens */
+            }
+        }
+
+        .terminal-window {
+            background: var(--ubuntu-terminal);
+            border: 2px solid var(--ubuntu-purple);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 0 20px rgba(119, 33, 111, 0.3);
+            position: relative;
+        }
+
+        /* Boot Screen - FIXED */
+        #boot-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--ubuntu-terminal);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            font-family: 'Ubuntu Mono', monospace;
+        }
+
+        #boot-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .boot-terminal {
+            background: var(--ubuntu-terminal);
+            color: var(--ubuntu-green);
+            border: 2px solid var(--ubuntu-purple);
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(119, 33, 111, 0.5);
+        }
+
+        .boot-header {
+            background: rgba(119, 33, 111, 0.3);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--ubuntu-purple);
+            color: var(--ubuntu-orange);
+        }
+
+        .boot-body {
+            padding: 30px;
+            font-size: 0.9rem;
+        }
+
+        .boot-line {
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: typeIn 0.8s forwards;
+        }
+
+        .boot-line:nth-child(1) { animation-delay: 0.5s; }
+        .boot-line:nth-child(2) { animation-delay: 1.5s; }
+        .boot-line:nth-child(3) { animation-delay: 2.5s; }
+        .boot-line:nth-child(4) { animation-delay: 3.5s; }
+        .boot-line:nth-child(5) { animation-delay: 4.5s; }
+
+        @keyframes typeIn {
+            to { opacity: 1; }
+        }
+
+        .blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .content {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .content.show {
+            opacity: 1;
+        }
+        
+        /* Container and Right Padding for Fixed Nav */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            /* Added extra padding on the right to clear the fixed nav bar on desktop */
+            padding-right: 100px; /* Base padding for large screens */
+        }
+        
+        /* Header Styles */
+        header {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, var(--ubuntu-aubergine) 0%, var(--ubuntu-purple) 100%);
+            border-bottom: 2px solid var(--ubuntu-orange);
+            box-shadow: 0 4px 20px rgba(119, 33, 111, 0.4);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Ubuntu', sans-serif;
+            font-weight: 700;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: var(--ubuntu-orange);
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 8rem 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--ubuntu-dark) 0%, var(--ubuntu-aubergine) 100%);
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: white;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--ubuntu-orange) 0%, var(--ubuntu-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.4rem;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            color: var(--ubuntu-light);
+        }
+        
+        .tagline {
+            font-family: 'Ubuntu Mono', monospace;
+            color: var(--ubuntu-orange);
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            display: inline-block;
+            padding: 1rem 2rem;
+            border: 2px solid var(--ubuntu-orange);
+            border-radius: 5px;
+            background: rgba(233, 84, 32, 0.1);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--ubuntu-orange);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            background: var(--ubuntu-purple);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(119, 33, 111, 0.4);
+        }
+        
+        /* Section Styles */
+        section {
+            padding: 6rem 0;
+            background: var(--ubuntu-dark);
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 4rem;
+            text-align: center;
+            color: var(--ubuntu-orange);
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--ubuntu-orange), transparent);
+        }
+        
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Adjusted minmax for better mobile fit */
+            gap: 2rem;
+        }
+        
+        .skill-category {
+            background: rgba(44, 0, 30, 0.8);
+            border: 2px solid var(--ubuntu-purple);
+            border-radius: 10px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .skill-category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(119, 33, 111, 0.4);
+            border-color: var(--ubuntu-orange);
+        }
+        
+        .skill-category h3 {
+            color: var(--ubuntu-orange);
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+        }
+        
+        .skill-list {
+            list-style: none;
+        }
+        
+        .skill-list li {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            color: var(--ubuntu-light);
+        }
+        
+        .skill-list li::before {
+            content: '❯';
+            margin-right: 10px;
+            color: var(--ubuntu-green);
+            font-family: 'Ubuntu Mono', monospace;
+        }
+        
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Adjusted minmax for better mobile fit */
+            gap: 2rem;
+        }
+        
+        .project-card {
+            background: rgba(44, 0, 30, 0.8);
+            border: 2px solid var(--ubuntu-purple);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(119, 33, 111, 0.4);
+            border-color: var(--ubuntu-orange);
+        }
+        
+        .project-content {
+            padding: 2rem;
+        }
+        
+        .project-title {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--ubuntu-orange);
+        }
+        
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .tech-tag {
+            background: rgba(119, 33, 111, 0.3);
+            color: var(--ubuntu-text);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-family: 'Ubuntu Mono', monospace;
+            border: 1px solid var(--ubuntu-purple);
+        }
+        
+        /* Neofetch Display */
+        .neofetch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .neofetch-ascii {
+            color: var(--ubuntu-blue);
+            line-height: 1.3;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .neofetch-info {
+            color: var(--ubuntu-green);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            background: rgba(119, 33, 111, 0.3);
+            height: 12px;
+            border-radius: 6px;
+            margin: 0.5rem 0;
+            overflow: hidden;
+            border: 1px solid var(--ubuntu-purple);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--ubuntu-orange), var(--ubuntu-purple));
+            height: 100%;
+            width: 85%;
+            border-radius: 6px;
+        }
+        
+        /* Footer */
+        footer {
+            padding: 4rem 0;
+            background: var(--ubuntu-aubergine);
+            border-top: 2px solid var(--ubuntu-purple);
+            text-align: center;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .social-link {
+            color: var(--ubuntu-light);
+            font-size: 2rem;
+            transition: all 0.3s;
+        }
+        
+        .social-link:hover {
+            color: var(--ubuntu-orange);
+            transform: scale(1.2);
+        }
+        
+        .copyright {
+            color: var(--ubuntu-light);
+            font-size: 1rem;
+        }
+        
+        /* New styles for the copy action */
+        .email-copy-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem 0;
+            gap: 10px;
+        }
+
+        #email-address {
+            color: var(--ubuntu-green);
+            font-size: 1.1rem;
+            font-weight: 700;
+            word-break: break-all; /* Ensure email breaks properly on very small screens */
+        }
+
+        #copy-button {
+            cursor: pointer;
+            color: var(--ubuntu-orange);
+            transition: color 0.2s;
+        }
+
+        #copy-button:hover {
+            color: var(--ubuntu-purple);
+        }
+        
+        /* Custom Message Box */
+        #message-box {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--ubuntu-green);
+            color: var(--ubuntu-dark);
+            padding: 15px 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+            pointer-events: none;
+            font-family: 'Ubuntu Mono', monospace;
+        }
+
+        #message-box.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        /* Responsive Design Adjustments */
+        @media (max-width: 1024px) {
+            /* Reduce overall right padding on medium screens to allow more content space */
+            .container {
+                padding-right: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* 1. Adjust fixed navigation bar for mobile */
+            .ubuntu-nav {
+                right: 10px;
+                padding: 15px 10px;
+            }
+            
+            .nav-item {
+                width: 42px;
+                height: 42px;
+            }
+            
+            .nav-tooltip {
+                right: 55px;
+                font-size: 0.8rem;
+            }
+            
+            /* 2. Remove right padding from container since fixed nav is smaller */
+            .container {
+                padding: 0 15px;
+            }
+
+            /* 3. Hide the horizontal navigation in the header */
+            header nav {
+                display: none;
+            }
+
+            /* 4. Adjust Hero text size */
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            /* 5. Stack grids */
+            .skills-grid, .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            /* 6. Terminal Grid is already stacking at 968px, but ensuring neofetch stacks too */
+            .neofetch-grid {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+
+            .neofetch-ascii {
+                margin-bottom: 1rem;
+                text-align: center;
+            }
+
+            /* 7. Ensure sections have adequate mobile padding */
+            section {
+                padding: 4rem 0;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ubuntu Navigation -->
+    <div class="ubuntu-nav">
+        <div class="nav-item active" onclick="scrollToSection('home')">
+            <i class="nav-icon fas fa-home"></i>
+            <div class="nav-tooltip">Home</div>
+        </div>
+        <div class="nav-item" onclick="scrollToSection('about')">
+            <i class="nav-icon fas fa-user"></i>
+            <div class="nav-tooltip">About</div>
+        </div>
+        <div class="nav-item" onclick="scrollToSection('skills')">
+            <i class="nav-icon fas fa-cogs"></i>
+            <div class="nav-tooltip">Skills</div>
+        </div>
+        <div class="nav-item" onclick="scrollToSection('projects')">
+            <i class="nav-icon fas fa-briefcase"></i>
+            <div class="nav-tooltip">Projects</div>
+        </div>
+        <div class="nav-item" onclick="scrollToSection('terminal')">
+            <i class="nav-icon fas fa-terminal"></i>
+            <div class="nav-tooltip">Terminal</div>
+        </div>
+        <div class="nav-item" onclick="scrollToSection('contact')">
+            <i class="nav-icon fas fa-envelope"></i>
+            <div class="nav-tooltip">Contact</div>
+        </div>
+    </div>
+
+    <!-- Boot Screen - FIXED -->
+    <div id="boot-screen">
+        <div class="boot-terminal">
+            <div class="boot-header">
+                <span>root@cybersec:~# system_boot --init</span>
+            </div>
+            <div class="boot-body">
+                <div class="boot-line">
+                    <span style="color: var(--ubuntu-blue);">[INFO]</span> Initializing DarkSec OS v2.0...
+                </div>
+                <div class="boot-line">
+                    <span style="color: var(--ubuntu-blue);">[INFO]</span> Loading kernel modules...
+                </div>
+                <div class="boot-line">
+                    <span style="color: var(--ubuntu-green);">[SUCCESS]</span> Security protocols activated
+                </div>
+                <div class="boot-line">
+                    <span style="color: var(--ubuntu-blue);">[INFO]</span> Starting portfolio interface...
+                </div>
+                <div class="boot-line">
+                    <span style="color: var(--ubuntu-orange);">root@cybersec:~#</span> <span class="blink">_</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Box -->
+    <div id="message-box"></div>
+
+    <!-- Main Content -->
+    <div class="content" id="main-content">
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">ETHICAL HACKER:~</div>
+                    <!-- This nav is hidden on mobile via CSS -->
+                    <nav> 
+                        <ul>
+                            <li><a href="#about">About</a></li>
+                            <li><a href="#skills">Skills</a></li>
+                            <li><a href="#projects">Projects</a></li>
+                            <li><a href="#terminal">Terminal</a></li>
+                            <li><a href="#contact">Contact</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <section class="hero" id="home">
+            <div class="container">
+                <h1>SOHEL SHAIKH</h1>
+                <p class="tagline">SYSTEM ADMINISTRATOR | HARDWARE ENGINEER</p>
+                <p>Securing and maintaining IT infrastructure through system management, troubleshooting, and network configuration.</p>
+                <!-- Hero section button mailto link -->
+                <a href="mailto:sohel.shaikh3399@gmail.com" class="btn">Connect With Me</a>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="container">
+                <h2 class="section-title">About Me</h2>
+                <div class="terminal-section">
+                    <div class="terminal-header">
+                        <span class="terminal-prompt">cyber@ubuntu:~</span><span class="terminal-command">$ cat about_me.txt</span>
+                    </div>
+                    <div class="skills-grid">
+                        <div class="skill-category">
+                            <h3>BACKGROUND</h3>
+                            <p>BSC graduate with certifications in Linux and Networking. System Administrator and Hardware Engineer with hands-on experience in desktop system assembly, Windows OS installation, network configuration, and hardware troubleshooting.</p>
+                        </div>
+                        <div class="skill-category">
+                            <h3>EXPERTISE</h3>
+                            <p>Skilled in managing Windows Server environments, configuring network connections, and resolving hardware and software issues. Proven ability to support organizational IT infrastructure and ensure system reliability.</p>
+                        </div>
+                        <div class="skill-category">
+                            <h3>MISSION</h3>
+                            <p>To secure a challenging role as a System Administrator where I can leverage my technical expertise in system management, troubleshooting, and network configuration to support and enhance organizational growth and operational efficiency.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills">
+            <div class="container">
+                <h2 class="section-title">Technical Skills</h2>
+                <div class="skills-grid">
+                    <div class="skill-category">
+                        <h3>SYSTEM ADMINISTRATION</h3>
+                        <ul class="skill-list">
+                            <li>Windows OS (XP, 7, Server 2003, Server 2008)</li>
+                            <li>Linux v6 Administration</li>
+                            <li>Hardware Assembly & Troubleshooting</li>
+                            <li>Network Configuration</li>
+                            <li>LAN/Wireless Setup</li>
+                            <li>User Account Management</li>
+                        </ul>
+                    </div>
+                    <div class="skill-category">
+                        <h3>TECHNICAL SKILLS</h3>
+                        <ul class="skill-list">
+                            <li>DNS, ADS Configuration</li>
+                            <li>Cisco Router Basics</li>
+                            <li>MS Outlook Configuration</li>
+                            <li>Antivirus Installation</li>
+                            <li>Driver & Software Management</li>
+                            <li>MS Office, C, C++, FoxPro, DTP</li>
+                        </ul>
+                    </div>
+                    <div class="skill-category">
+                        <h3>CERTIFICATIONS</h3>
+                        <ul class="skill-list">
+                            <li>Certified in Linux - Craw Security</li>
+                            <li>Certified in Networking - Craw Security</li>
+                            <li>BSC - BAMU University (60%)</li>
+                            <li>HSC - Pune Board (49%)</li>
+                            <li>SSC - Latur Board (60%)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <div class="container">
+                <h2 class="section-title">Projects</h2>
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <div class="project-content">
+                            <h3 class="project-title">PORT SCANNING TOOLKIT</h3>
+                            <p>Developed modular scanning, alternative of Nmap in Python for vulnerability assessment and network security analysis.</p>
+                            <div class="project-tech">
+                                <span class="tech-tag">Python</span>
+                                <span class="tech-tag">Network Security</span>
+                                <span class="tech-tag">Vulnerability Assessment</span>
+                                <span class="tech-tag">Custom Scripts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Terminal Environment Section -->
+        <section id="terminal">
+            <div class="container">
+                <h2 class="section-title">Terminal Environment</h2>
+                
+                <div class="terminal-grid">
+                    <!-- Left Terminal - ASCII Art -->
+                    <div class="terminal-window">
+                        <div class="terminal-header">
+                            <span class="terminal-prompt">cyber@ubuntu:~</span><span class="terminal-command">$ display_ascii_art</span>
+                        </div>
+                        <div class="ascii-art" id="terminal-ascii-art">
+<!-- ASCII art will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Right Terminal - Neofetch -->
+                    <div class="terminal-window">
+                        <div class="terminal-header">
+                            <span class="terminal-prompt">cyber@ubuntu:~</span><span class="terminal-command">$ neofetch</span>
+                        </div>
+                        <div class="neofetch-grid">
+                            <div class="neofetch-ascii">
+                                .-----------------.<br>
+                                | .--------------. |<br>
+                                | |              | |<br>
+                                | | sohel shaikh | |<br>
+                                | |              | |<br>
+                                | '--------------' |<br>
+                                '-----------------'
+                            </div>
+                            <div class="neofetch-info">
+                                <div>OS:   Kali Linux 2025.1 x86_64</div>
+                                <div>Host: SecurityResearch Workstation</div>
+                                <div>Kernel: 6.8.0-kali-amd64</div>
+                                <div>Uptime: 24/7 Operational</div>
+                                <div>Shell: Xfce 4.18</div>
+                                <div>DE: Xfwm4</div>
+                                <div>WM: Mutter</div>
+                                <div>Theme: Yaru-purple-dark</div>
+                                <div>Terminal: gnome-terminal</div>
+                                <div>CPU: Intel i7 11th Gen</div>
+                                <div>GPU: Integrated Graphics</div>
+                                <div>Memory: 8GiB / 16GiB</div>
+                                <div style="margin-top: 0.5rem;">[■■■■■■■■■■] 92%</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <span class="terminal-prompt">cyber@ubuntu:~</span><span class="blink">_</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="container">
+                <h2 class="section-title">Get In Touch</h2>
+                <div class="terminal-section" style="text-align: center;">
+                    <div class="terminal-header">
+                        <span class="terminal-prompt">cyber@ubuntu:~</span><span class="terminal-command">$ send_message --secure</span>
+                    </div>
+                    <p style="margin: 2rem 0 1rem; font-size: 1.2rem; color: var(--ubuntu-light);">
+                        Ready to discuss IT infrastructure challenges and collaborate on system solutions.
+                    </p>
+                    
+                    <!-- Original mailto button -->
+                    <a href="mailto:sohel.shaikh3399@gmail.com" class="btn" style="margin: 1rem;">
+                        <i class="fas fa-paper-plane"></i> Send Secure Message
+                    </a>
+
+                    <!-- Alternative: Visible Email with Copy Button (for broken mailto links) -->
+                    <p style="color: var(--ubuntu-light); margin-top: 1.5rem;">
+                        <i class="fas fa-at"></i> Or, copy my email address:
+                    </p>
+                    <div class="email-copy-container">
+                        <span id="email-address">sohel.shaikh3399@gmail.com</span>
+                        <i id="copy-button" class="fas fa-clipboard" title="Copy Email Address" onclick="copyEmail()"></i>
+                    </div>
+                    <!-- Contact Info -->
+                    <div style="margin-top: 2rem;">
+                        <div class="contact-info">
+                            <p style="color: var(--ubuntu-light); margin: 0.5rem 0;">
+                                <i class="fas fa-phone"></i> +91 9860999408
+                            </p>
+                            <p style="color: var(--ubuntu-light); margin: 0.5rem 0;">
+                                <i class="fas fa-map-marker-alt"></i> Flat No-7, Hill Top Apartment, Lane No-10, Sai Baba Nagar, Kondhwa, Pune-411048
+                            </p>
+                        </div>
+                        <div class="social-links">
+                            <!-- GitHub Link Updated -->
+                            <a href="https://github.com/sohelshaikh886" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile"><i class="fab fa-github"></i></a>
+                            <!-- LinkedIn Link Updated -->
+                            <a href="https://www.linkedin.com/in/sohel-shaikh-61017a371" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile"><i class="fab fa-linkedin"></i></a>
+                            <!-- Instagram Link Updated -->
+                            <a href="https://www.instagram.com/sohelshaikhe03?igsh=NWY5NXBxbDVlOTJ1" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Instagram Profile"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <p class="copyright">
+                    © 2024 Sohel Shaikh | System Administrator Portfolio | Powered by Ubuntu
+                </p>
+                <p style="color: var(--ubuntu-light); margin-top: 1rem; font-size: 0.9rem;">
+                    Secure by design, built with passion
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // --- Core Functions for Utility and UI ---
+
+        // Function to show custom message box
+        function showMessage(message, duration = 3000) {
+            const msgBox = document.getElementById('message-box');
+            msgBox.textContent = message;
+            msgBox.classList.add('show');
+            
+            clearTimeout(window.messageTimeout);
+            window.messageTimeout = setTimeout(() => {
+                msgBox.classList.remove('show');
+            }, duration);
+        }
+
+        // Function to copy email address
+        function copyEmail() {
+            const email = "sohel.shaikh3399@gmail.com";
+            // Use document.execCommand('copy') for better compatibility in iframe environments
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = email;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showMessage("Email address copied to clipboard!");
+            } catch (err) {
+                showMessage("Failed to copy. Please copy manually: " + email, 5000);
+            }
+        }
+
+        // Load ASCII Art (only for terminal section)
+        const asciiArt = `##                                                 
+ ---------  ###    -----------------------.   +######    -----------------------.    ###  --------- 
+ --------. ######     .---------.---.-..    ############    .--------------...    +#####  -----.--- 
+ --------  #########      ..-----..      #################      ..-----..      ########## .-------- 
+ -------- -#############             ###########+  -##########             ##############  -------- 
+ -------. ##### ##############################        #############################+###### -------- 
+ -------  #####     #######################      .       #######################     ##### .------- 
+ -.----. ######           ############         ######         ############           #####  ------- 
+ ------. ######  ###.                     -##############                      ####  #####+ ------- 
+ -----.. #####   ##################################################################  ###### ------- 
+ ------  #####   ##################################################################  .##### .------ 
+ ------  #####   ##################################################################   ##### .-----. 
+ ------ .#####   ##################################################################   #####  ------ 
+ ------ -#####   ##################################################################   #####  ------ 
+ ------ +#####   ##################################################################   #####  ------ 
+ ------ +#####  ###################################################################   #####  ------ 
+ ------ +#####   ###############################+##################################   #####  ------ 
+         #####   #############+####################################################   #####         
+ -################################################################################################. 
+ ####-.                                                                                      .+#### 
+                                                                                                    
+ ------------.                            --..                  --     --.    .--.   .----------.-- 
+ ------------ .#######. ######## #######.  ..-######### ####### -. +##  . +#. ..   # .------.------ 
+ ------------  ###  ###-.###   . ###+#####  .     #     #       .  # #- .  ##.   ### .------------- 
+ ------------  ###  ###-.####### ###   ###- ----  # .-. ######..  #   #    # ## ## # .------------- 
+ ------------  #######  -##      ###   ###. ----  # .-. #        #######  .#  ###  # .-.---------.- 
+ ------------ .### #### ######## ########  .----. # .-. #-.--+- ##     ## +#.      # .-.-----.--.-- 
+ ------------.         .                  .-----. + .-. +-####+ .  .--  -  . ..... + .------------- 
+ -.----------..   ...                  .--------.....--.       ....---... ....---.....------------- 
+                                                                                                    
+###################################################################################################+
+    ############################################################################################    
+ .             ###### ######################################################## ######             . 
+ ---.--------.  #####    #######################+##########################   ######  .------------ 
+ --------.----   ######   ################################################   ######  .------------- 
+ --------------.  ######   #############################################-   ######  .-------------- 
+ ---------------.  ######    ##########################################   -######  .--------------- 
+ ----------------.  ######+   ########################################   #######  .---------------- 
+ -------.---------.  -######    ####################################   -######   ------------------ 
+ --------------.----   #######    ################################    #######  .-------.----------- 
+ --------------------.   #######    ############################    #######   .--..---------------- 
+ ----------.----------.   ########    #######################     #######   .------------.--------- 
+ -----------.-----------.   ########     ##################     #######-  ..----------------------- 
+ -------------------------.   ########+    #############     ########+   ----------------.--------- 
+ --------------------.------.   #########.    -######     #########    .------------.-------------- 
+ ----------------------------..    #########.          ##########    .----------------------.-.---- 
+ --------------------------------.    ##########    ##########    .----------------------------.--- 
+ ----------------------------------.     ##################     .-------------------------------.-- 
+ -------------------------------------.     ############    .-------------------------------------- 
+                                                +++#`;
+
+        document.getElementById('terminal-ascii-art').textContent = asciiArt;
+
+        // Fixed Boot Screen Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const bootScreen = document.getElementById('boot-screen');
+            const mainContent = document.getElementById('main-content');
+            
+            // Set timeout to match the last animation delay + extra time
+            setTimeout(() => {
+                bootScreen.classList.add('fade-out');
+                setTimeout(() => {
+                    mainContent.classList.add('show');
+                }, 500);
+            }, 6000); // 4.5s (last animation) + 1.5s buffer
+        });
+
+        // Navigation functions
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+            updateActiveNav(sectionId);
+        }
+
+        function updateActiveNav(activeSection) {
+            const navItems = document.querySelectorAll('.ubuntu-nav .nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find the correct nav item by its onclick attribute's argument
+            const targetItem = Array.from(navItems).find(item => 
+                item.getAttribute('onclick').includes(`'${activeSection}'`)
+            );
+
+            if (targetItem) {
+                targetItem.classList.add('active');
+            }
+        }
+
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section');
+            let currentSection = 'home'; // Default to home
+
+            // Determine which section is currently visible
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                // Check if the top of the section is near the top of the viewport
+                if (rect.top <= 200 && rect.bottom >= 200) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+
+            // Handle the top of the page case where 'home' might not be a <section>
+            if (window.pageYOffset < 100) {
+                currentSection = 'home';
+            }
+            
+            if (currentSection) {
+                updateActiveNav(currentSection);
+            }
+        });
+    </script>
+</body>
+</html>
